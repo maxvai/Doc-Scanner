@@ -1,1 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Zihan's Doc Scanner</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Scan Bangladeshi NID cards and Birth Registration Certificates on your device. Nothing is uploaded.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Doc Scanner">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 11V6a2 2 0 0 1 2-2h5M21 4h5a2 2 0 0 1 2 2v5M28 21v5a2 2 0 0 1-2 2h-5M11 28H6a2 2 0 0 1-2-2v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><rect x="9" y="11" width="14" height="10" rx="1.5" fill="currentColor"/></svg>
+      <h1>Zihan's Doc Scanner</h1>
+    </div>
+    <button id="installBtn" class="chip chip-btn" hidden>Install app</button>
+  </header>
 
+  <main>
+    <p class="privacy">Scanning happens on this device. Photos and text are never uploaded.</p>
+
+    <section class="seg" role="radiogroup" aria-label="Document type">
+      <button class="seg-btn on" role="radio" aria-checked="true" data-type="auto">Auto</button>
+      <button class="seg-btn" role="radio" aria-checked="false" data-type="nid">NID card</button>
+      <button class="seg-btn" role="radio" aria-checked="false" data-type="birth">Birth certificate</button>
+    </section>
+
+    <section class="stage" id="stage">
+      <video id="video" playsinline muted autoplay hidden></video>
+      <img id="preview" alt="Selected document" hidden>
+      <div id="guide" class="guide" hidden></div>
+      <div id="empty" class="empty">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="14" width="52" height="36" rx="5" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="21" cy="30" r="5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M33 26h18M33 33h14M14 43c2-5 12-5 14 0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <p>Take a photo of the front of the card, or choose one from your gallery.</p>
+      </div>
+      <div id="busy" class="busy" hidden>
+        <div class="bar"><i id="barFill"></i></div>
+        <p id="busyText">Working…</p>
+      </div>
+    </section>
+
+    <section class="actions">
+      <!-- Native inputs: a <label for> opens the system camera / gallery inside any browser or WebView. -->
+      <label class="btn primary" for="camInput">Take photo</label>
+      <label class="btn" for="galInput">Choose from gallery</label>
+      <button class="btn" id="liveBtn" type="button">Live camera</button>
+      <input id="camInput" class="sr" type="file" accept="image/*" capture="environment">
+      <input id="galInput" class="sr" type="file" accept="image/*">
+    </section>
+
+    <section class="live-tools" id="liveTools" hidden>
+      <button class="btn primary" id="snapBtn" type="button">Capture</button>
+      <button class="btn" id="torchBtn" type="button" hidden>Torch</button>
+      <button class="btn" id="closeCamBtn" type="button">Close camera</button>
+    </section>
+
+    <section id="results" hidden>
+      <div class="res-head">
+        <h2 id="docTitle">Extracted details</h2>
+        <span class="chip" id="docBadge"></span>
+      </div>
+      <p class="hint">Check each field against the card. You can edit any value before copying.</p>
+      <div id="fields"></div>
+      <div class="row-actions">
+        <button class="btn primary" id="bulkBtn" type="button">Copy all</button>
+        <button class="btn" id="rescanBtn" type="button">Scan again</button>
+      </div>
+      <details class="raw">
+        <summary>Text the scanner read</summary>
+        <pre id="rawText"></pre>
+      </details>
+    </section>
+
+    <section class="footer-actions">
+      <button class="btn ghost" id="clearBtn" type="button">Clear data</button>
+      <button class="btn ghost" id="resetBtn" type="button">Reset app</button>
+    </section>
+
+    <p class="engine" id="engineStatus">Scanner engine loads on first scan.</p>
+  </main>
+
+  <!-- Last-resort copy sheet when the browser blocks every copy method -->
+  <dialog id="copySheet">
+    <p>Your browser blocked automatic copying. Press and hold the text, then choose Copy.</p>
+    <textarea id="copyArea" readonly rows="8"></textarea>
+    <button class="btn primary" id="copySheetClose" type="button">Done</button>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" defer></script>
+  <script src="parser.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+      </html>
